@@ -20,8 +20,10 @@
       - [VLAN1](#vlan1);
       - [Версия ОС](#версия-ос);
       - [Интерфейс FastEthernet 0/6](#интерфейс-fastethernet-06);
-      - [Flash-память](#flash-память);
-
+      - [Flash-память](#flash-память)
+  3. [Базовая настройка](#3-базовая-настройка):
+      - [Настройка коммутатора](#настройка-коммутатора);
+      - [Настройка PC](#настройка-pc);
 
 
 ##   1. Создание сети
@@ -114,7 +116,7 @@
 
 ###   Интерфейс FastEthernet 0/6  
 К интерфейсу FastEthernet 0/6 планируется подключение PC, посмотрим конфигурацию интерфейса до подключения с помощью команды `show interface fastEthernet 0/6`  в привилегированном режиме.  
-![](config_fa06.png)  
+![](img/config_fa06.png)  
 Сейчас к интерфейсу ничего не подключено, поэтому он выключен. Как только к порту подключается устройство, интерфейс автоматические переходит в состояние "up".  
   
 Подключаем PC патчкордом к порту и наблюдаем изменения.  
@@ -122,3 +124,128 @@
 По строчке `FastEthernet0/6 is up, line protocol is up (connected)` заметны изменения. Интерфейс включился автоматически после подключения устройства к нему. Также можно заметить, что интерфейс перешёл из `Half-duplex` в `Full-duplex`.
 
 ###   Flash-память
+Изучим flash-память, использовав команду `show flash`  
+![](flash-mem.png)  
+`2960-lanbasek9-mz.150-2.SE4.bin` - имя образа Cisco IOS.  
+
+##   3. Базовая настройка  
+###   Настройка коммутатора  
+В базовые настройки коммутатора входит: создание правил авторизации, изменение имени устройства, создание подключения по telnet (подключения протокола telnet к vty, задание IP-адреса интерфейса vlan 1).  
+Как пример, приведу настройки IP-адреса vlan 1:
+  ```
+  interface vlan 1  
+  ip address 192.168.1.2 255.255.255.0 
+  no shutdown  
+  exit  
+  ```  
+Остальные настройки приведены в файле S1 в [папке](config/).  
+
+Ниже приведена конфигурация коммутатора после базовой настройки:
+  ```
+  S1>en
+  S1#show running-config
+  Building configuration...
+  
+  Current configuration : 1317 bytes
+  !
+  version 15.0
+  no service timestamps log datetime msec
+  no service timestamps debug datetime msec
+  service password-encryption
+  !
+  hostname S1
+  !
+  enable secret 5 $1$mERr$9cTjUIEqNGurQiFU.ZeCi1
+  !
+  !
+  !
+  no ip domain-lookup
+  !
+  !
+  !
+  spanning-tree mode pvst
+  spanning-tree extend system-id
+  !
+  interface FastEthernet0/1
+  !
+  interface FastEthernet0/2
+  !
+  interface FastEthernet0/3
+  !
+  interface FastEthernet0/4
+  !
+  interface FastEthernet0/5
+  !
+  interface FastEthernet0/6
+  !
+  interface FastEthernet0/7
+  !
+  interface FastEthernet0/8
+  !
+  interface FastEthernet0/9
+  !
+  interface FastEthernet0/10
+  !
+  interface FastEthernet0/11
+  !
+  interface FastEthernet0/12
+  !
+  interface FastEthernet0/13
+  !
+  interface FastEthernet0/14
+  !
+  interface FastEthernet0/15
+  !
+  interface FastEthernet0/16
+  !
+  interface FastEthernet0/17
+  !
+  interface FastEthernet0/18
+  !
+  interface FastEthernet0/19
+  !
+  interface FastEthernet0/20
+  !
+  interface FastEthernet0/21
+  !
+  interface FastEthernet0/22
+  !
+  interface FastEthernet0/23
+  !
+  interface FastEthernet0/24
+  !
+  interface GigabitEthernet0/1
+  !
+  interface GigabitEthernet0/2
+  !
+  interface Vlan1
+  ip address 192.168.1.2 255.255.255.0
+  !
+  banner motd ^C
+  Unauthorized access is strictly prohibited. ^C
+  !
+  !
+  !
+  line con 0
+   password 7 0822455D0A16
+   logging synchronous
+   login
+  !
+  line vty 0 4
+   password 7 0822455D0A16
+   login
+   transport input telnet
+  line vty 5 15
+   login
+  !
+  !
+  !
+  !
+  end
+  ```  
+*Для подключения по telnet или через порт console установлен пароль **cisco***.  
+*Для входа в привилегированный режим установлен пароль **class***.  
+
+
+###   Настройка PC
+
